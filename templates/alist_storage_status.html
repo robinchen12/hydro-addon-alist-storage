@@ -1,0 +1,127 @@
+{% extends "manage_base.html" %}
+{% block manage_content %}
+<div class="section">
+  <div class="section__header">
+    <h1 class="section__title">{{ _('alist_storage_status') }}</h1>
+  </div>
+  <div class="section__body">
+    <p>
+      当前分工：<b>用户上传走 AList / OpenList</b>（附件、我的文件、课程资料、比赛文件等），
+      <b>题目测试数据始终留在本机磁盘</b>（评测要频繁读写，且回写失败时无法回落，所以不经过 AList）。
+    </p>
+    {% if result.warning %}
+    <div style="border-left:4px solid #ef6c00;background:#fff8e1;padding:8px 12px;margin:8px 0;">
+      <b style="color:#ef6c00;">⚠️ 配置有隐患</b><br>
+      {{ result.warning }}
+    </div>
+    {% endif %}
+    <table class="data-table">
+      <tbody>
+        <tr>
+          <td>对接后端</td>
+          <td>
+            {% if result.backend %}
+              <b>{{ result.backend }}</b> <code>{{ result.version }}</code>
+              <span style="color:#888;">
+                （AList 与 OpenList 是同一套 API，两边都支持；这里按版本号自动识别）
+              </span>
+            {% else %}
+              <span style="color:#888;">认不出来（站点地址填错或服务没起来）</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td>AList / OpenList 开关</td>
+          <td>
+            {% if result.enabled %}<span style="color:#2e7d32;">已启用</span>
+            {% else %}<span style="color:#888;">未启用（一切走本机存储）</span>{% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td>AList / OpenList 网址</td>
+          <td>
+            {% if result.site %}
+              <a href="{{ result.site }}" target="_blank">{{ result.site }}</a>
+              <span style="color:#888;">（这就是它的面板地址，用 AList / OpenList 自己的账号登录）</span>
+            {% else %}
+              <span style="color:#c62828;">还没填「AList / OpenList 站点地址」</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td>存放目录</td>
+          <td>
+            <code>{{ result.basePath }}</code>
+            <span style="color:#888;">（文件写在它里面的这个目录下）</span>
+          </td>
+        </tr>
+        <tr>
+          <td>下载直链</td>
+          <td>{{ '开（用户下载会 302 到 AList / OpenList）' if result.directLink else '关（下载都经本站转发）' }}</td>
+        </tr>
+        <tr>
+          <td>回落本机</td>
+          <td>{{ '开（AList / OpenList 读不到时回落本机）' if result.fallbackLocal else '关' }}</td>
+        </tr>
+        <tr>
+          <td>AList / OpenList 健康</td>
+          <td>
+            {% if result.bypass %}
+              <span style="color:#ef6c00;">⚠️ 已熔断</span>
+              —— 连续 {{ result.failStreak }} 次失败，冷却期内<b>新上传直接写本机</b>，不再等它超时；
+              修好它之后刷新本页即可立刻恢复。
+            {% elif result.failStreak %}
+              <span style="color:#ef6c00;">最近有 {{ result.failStreak }} 次失败</span>（还没到熔断阈值）
+            {% else %}
+              <span style="color:#2e7d32;">正常</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td>自检结果</td>
+          <td>
+            {% if result.ok %}
+              <span style="color:#2e7d32;">✅ 正常</span>
+              —— 登录成功、目录 <code>{{ result.basePath }}</code> 可访问
+              {% if result.fileCount is defined %}，当前下面有 {{ result.fileCount }} 项{% endif %}
+            {% else %}
+              <span style="color:#c62828;">❌ 有问题</span>
+              —— {{ result.error }}
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td>本机存储</td>
+          <td>
+            {% if result.storage %}
+              <code>{{ result.storage.type }}</code>
+              {% if result.storage.dir %}，目录 <code>{{ result.storage.dir }}</code>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:#888;">
+      改这些开关和地址：<a href="{{ url('manage_setting') }}" target="_blank">控制面板 → 系统设置 → 文件存储（AList / OpenList）</a>。
+      自检失败时先确认 AList / OpenList 那台机器开着、地址和账号密码对得上。
+    </p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section__header">
+    <h2 class="section__title">为什么在 AList / OpenList 里找不到刚上传的文件</h2>
+  </div>
+  <div class="section__body">
+    <p>
+      Hydro 给每个文件分配的是一个 <b>随机文件名</b>（形如 <code>hdu/nymazm34v70guxh40kmzu.mp4</code>）：
+      它是「三位桶目录 / 随机串 + 原扩展名」，<b>原始文件名存在 OJ 的数据库里</b>，
+      并没有写进 AList / OpenList。所以在面板里看到的是随机名字，得靠扩展名和修改时间去认。
+    </p>
+    <p style="color:#888;">
+      要按原文件名找，请在 OJ 这边看（例如「我的文件」页面、题目文件管理页），
+      那边显示的是原名，下载时也会还原成原名。
+    </p>
+  </div>
+</div>
+{% endblock %}

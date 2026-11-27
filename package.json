@@ -1,0 +1,8 @@
+{
+  "name": "alist-storage",
+  "version": "0.2.6",
+  "description": "把 Hydro 的文件存储接到 AList 或 OpenList 上，节省服务器磁盘。两者的 HTTP API 完全一致，插件同一套代码都支持并自动识别后端（自检页会显示 OpenList v4.x / AList v3.x）。分工：AList/OpenList 只放用户上传（附件/我的文件/课程资料/训练文件等），题目测试数据一律留在本机磁盘。0.2.6：修「直链指向内网地址」这个坑 —— 线上站是 HTTPS 公网域名、而 AList/OpenList 在 192.168.x.x 时，开了「下载使用 AList 直链」会让用户下载打不开、训练里上传的图片也显示不出来（302 到内网 + 混合内容被浏览器拦）；现在启动日志会告警、自检页会显示「配置有隐患」，设置说明也写清了。0.2.5：修 OpenList 被误认成 AList（它的版本串里没有 OpenList 字样，改按公开设置里的 res.oplist.org / openlistteam-* 标志识别）。0.2.4：自检页新增「对接后端」，文案统一成「AList / OpenList」。0.2.2/0.2.3：熔断（连续 3 次失败即 60 秒内新上传直接写本机）、流式上传失败可按来源路径重放、自检页「健康」栏。0.2.1：自检页做成正式页面并挂进控制面板。0.2.0：测试数据按逻辑路径绕开 AList（StorageModel 挂钩子 + AsyncLocalStorage）。0.1.1 修：/api/fs/put 必须带 Content-Length",
+  "main": "index.ts",
+  "keywords": ["hydrooj", "alist", "openlist", "storage", "存储"],
+  "license": "AGPL-3.0"
+}
